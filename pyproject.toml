@@ -1,0 +1,79 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openmech"
+version = "0.1.0"
+description = "Universal Mechanistic Interpretability to reverse-engineer any ML, DL, or RL model."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+  { name = "Ravi Naarla" }
+]
+keywords = [
+  "mechanistic-interpretability",
+  "sparse-autoencoder",
+  "transcoder",
+  "circuit-discovery",
+  "attribution-patching",
+  "reinforcement-learning",
+  "gbdt",
+  "explainable-ai",
+  "ai-safety",
+  "mcp"
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "numpy>=1.24.0",
+]
+
+[project.optional-dependencies]
+ml = [
+  "scikit-learn>=1.3.0",
+]
+torch = [
+  "torch>=2.1.0",
+]
+all = [
+  "scikit-learn>=1.3.0",
+  "torch>=2.1.0",
+]
+dev = [
+  "pytest>=7.4.0",
+  "ruff>=0.4.0",
+]
+
+[project.scripts]
+openmech = "openmech.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/rnaarla/mechanistic_interpretability"
+Repository = "https://github.com/rnaarla/mechanistic_interpretability"
+Issues = "https://github.com/rnaarla/mechanistic_interpretability/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+ignore = ["E501"]

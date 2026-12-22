@@ -1,413 +1,299 @@
-
 # Mechanistic Interpretability: A Practical Guide
 
-This repository provides a comprehensive practical guide to **mechanistic interpretability** — the process of reverse-engineering and understanding the internal workings of modern neural networks, especially transformer-based language models.
+> **Note:** For the full **`openmech`** universal Python framework covering Classical ML, Deep Learning (Transformers, MoEs, SSMs, CNNs, GNNs), and Reinforcement Learning (Policies, Value Networks, World Models), see the root [README.md](README.md).
+
+This guide provides a practical foundation in **mechanistic interpretability** — reverse-engineering and verifying the causal internal mechanisms of machine learning, deep learning, and reinforcement learning models.
 
 ---
 
 ## Table of Contents
 
-- [Introduction](#introduction)  
-- [Why Mechanistic Interpretability?](#why-mechanistic-interpretability)  
-- [Core Techniques](#core-techniques)  
-- [Tools and Frameworks](#tools-and-frameworks)  
-- [Practical Implementation Guide](#practical-implementation-guide)  
-- [Summary Table of Tools and Techniques](#summary-table-of-tools-and-techniques)  
-- [Recommendations](#recommendations)  
-- [Further Resources](#further-resources)  
+- [Introduction](#introduction)
+- [Why Mechanistic Interpretability?](#why-mechanistic-interpretability)
+- [Core Techniques](#core-techniques)
+- [Tools and Frameworks](#tools-and-frameworks)
+- [Practical Implementation Guide](#practical-implementation-guide)
+- [Summary Table of Tools and Techniques](#summary-table-of-tools-and-techniques)
+- [Advanced Implementations in Mechanistic Interpretability](#advanced-implementations-in-mechanistic-interpretability)
+- [Recommendations](#recommendations)
+- [Further Resources](#further-resources)
 
 ---
 
 ## Introduction
 
-Modern deep neural networks, especially large transformers like GPT and BERT, achieve remarkable capabilities but often behave as “black boxes” with inscrutable internal logic. Mechanistic interpretability aims to **illuminate the causal inner mechanisms**—neurons, attention heads, and circuits—that drive model behavior.
+Modern machine learning systems — from gradient-boosted decision trees to large transformers, state-space models, diffusion generators, and reinforcement learning agents — achieve remarkable capabilities yet often operate as opaque black boxes. Mechanistic interpretability aims to **recover the underlying algorithms, features, and causal circuits** that drive model behavior.
 
-Understanding these mechanisms is critical to improve model transparency, diagnose failures and biases, and ultimately build safer and more accountable AI systems.
+Understanding these mechanisms is essential for debugging spurious shortcuts, auditing fairness and safety, verifying robustness, and performing targeted surgical interventions.
 
 ---
 
 ## Why Mechanistic Interpretability?
 
-- **Accountability:** Understand *why* models make specific decisions.  
-- **Debugging:** Identify internal sources of bias or failure modes.  
-- **Transparency:** Move from opaque “black boxes” to explainable “glass boxes.”  
-- **Control:** Enable targeted interventions on specific model components.  
+- **Accountability:** Understand *why* and *how* models arrive at specific decisions.
+- **Debugging:** Localize internal sources of bias, memorization, or goal misgeneralization.
+- **Transparency:** Move from correlational black-box saliency toward causal glass-box circuits.
+- **Control:** Enable surgical interventions — activation steering, concept erasure (LEACE), and weight editing.
 
 ---
 
 ## Core Techniques
 
-| Technique               | Description                                                                 |
-|-------------------------|-----------------------------------------------------------------------------|
-| **Attention Visualization** | Interactive maps of attention weights between tokens.                      |
-| **Attribution Methods**     | Algorithms (e.g., Integrated Gradients) assigning importance scores to inputs or neurons. |
-| **Neuron / Activation Analysis** | Programmatic hooks to inspect and intervene in neuron activations.           |
-| **Ablation Studies**         | Disabling neurons or attention heads to test causal impact on outputs.      |
-| **Activation Patching**      | Swapping activations between inputs to test causal influence.                |
-| **Circuit Discovery**        | Identifying subnetworks or neuron groups performing specific functions.      |
-| **Causal Mediation Analysis**| Statistical methods to quantify causal effects of components.                |
-| **Visualization**            | Tools and dashboards for heatmaps, embeddings, and attention patterns.      |
+| Technique | Description |
+| :--- | :--- |
+| **Boolean & Structural Compilation** | Compiling decision-tree ensembles into minimal Boolean DNF rules and feature-interaction graphs. |
+| **Feature Decomposition (SAEs & Transcoders)** | Untangling polysemantic activations via TopK/Matryoshka Sparse Autoencoders and Cross-Layer Transcoders (CLTs). |
+| **Attribution Methods** | Layer Integrated Gradients and Edge Attribution Patching (`EAP-IG`) assigning causal importance in $O(1)$ backward passes. |
+| **Activation & Path Patching** | Swapping internal activations between clean and counterfactual inputs to test causal sufficiency and necessity. |
+| **Circuit Discovery** | Extracting minimal computational subgraphs across ML splits, DL layers, or RL world-model rollouts. |
+| **Concept Erasure & Steering** | Provably removing linear concept subspaces (LEACE) or steering behaviors via Contrastive Activation Addition (CAA). |
+| **Formal Bound Verification** | Interval Bound Propagation (IBP) and linear relaxations proving output invariants under input perturbations. |
 
 ---
 
 ## Tools and Frameworks
 
-| Tool / Library         | Description                                                       | Installation                  | Notes                          |
-|-----------------------|-------------------------------------------------------------------|------------------------------|-------------------------------|
-| **OpenAI Microscope**   | Web-based tool to explore neuron activations and attention.      | No install; web-based         | [https://microscope.openai.com/](https://microscope.openai.com/) |
-| **BERTViz**             | Interactive attention visualization for transformers.            | `pip install bertviz`         | Works well in Jupyter notebooks |
-| **Captum**              | PyTorch interpretability library for attribution methods.        | `pip install captum`          | Supports Integrated Gradients, DeepLIFT, etc. |
-| **TransformerLens**     | Programmatic API for neuron-level inspection and activation patching. | `pip install transformer_lens` | Formerly Huggingface-Explainability |
-| **TensorBoard**         | Visualization tool for activations, embeddings, and scalars.     | Included with TensorFlow       | Can be integrated with PyTorch |
-| **Weights & Biases**    | Experiment tracking and custom visualization dashboards.         | `pip install wandb`           | Excellent for collaborative projects |
-| **NetworkX**            | Graph analysis and visualization library.                        | `pip install networkx`        | Useful for circuit discovery |
-| **DoWhy / CausalNex**   | Causal inference and mediation analysis libraries.                | `pip install dowhy causalnex` | Statistical causal analysis   |
-| **Lucid**               | Feature visualization for neural nets (Google Brain).             | See repo: https://github.com/tensorflow/lucid | Mostly TensorFlow-based |
+| Tool / Library | Description | Installation | Notes |
+| :--- | :--- | :--- | :--- |
+| **OpenMech** *(this repo)* | Universal zero-rewrite mechanistic interpretability across ML, DL, and RL + MCP Agent Server. | `pip install -e ".[all]"` | Unified 3-line API + mandatory statistical baselines |
+| **TransformerLens** | Programmatic API for GPT-style neuron inspection and activation patching. | `pip install transformer_lens` | Originally created by Neel Nanda as `EasyTransformer` |
+| **NNsight** | Deferred execution tracing for arbitrary PyTorch models locally or remotely (NDIF). | `pip install nnsight` | Zero-rewrite PyTorch graph intervention |
+| **SAELens** | Training and analyzing Sparse Autoencoders on model activations. | `pip install sae-lens` | Integrates with SAEBench & Neuronpedia |
+| **Captum** | PyTorch attribution toolkit (Layer Integrated Gradients, DeepLIFT). | `pip install captum` | Use `LayerIntegratedGradients` on embeddings for discrete tokens |
+| **BERTViz** | Interactive attention head visualization in notebooks. | `pip install bertviz` | Useful for exploratory attention inspection |
 
 ---
 
 ## Practical Implementation Guide
 
-### 1. Attention Visualization with BERTViz
+### 1. Universal 3-Line Circuit Discovery with `openmech` (ML, DL, or RL)
 
 ```python
-from transformers import BertTokenizer, BertModel
-from bertviz import head_view
+import numpy as np
+from sklearn.ensemble import GradientBoostingClassifier
+import openmech as om
 
-tokenizer = BertTokenizer.from_pretrained('bert-base-uncased')
-model = BertModel.from_pretrained('bert-base-uncased', output_attentions=True)
+rng = np.random.default_rng(42)
+X = rng.normal(size=(200, 4))
+y = ((X[:, 0] > 0.0) & (X[:, 1] > 0.0)).astype(int)
 
-sentence = "The cat sat on the mat."
-inputs = tokenizer.encode_plus(sentence, return_tensors='pt')
-outputs = model(**inputs)
-attentions = outputs.attentions
-
-tokens = tokenizer.convert_ids_to_tokens(inputs['input_ids'][0])
-head_view(attentions, tokens)
+clf = GradientBoostingClassifier(n_estimators=15, max_depth=3, random_state=42).fit(X, y)
+inspector = om.wrap(clf, feature_names=["income_z", "credit_z", "noise_a", "noise_b"])
+circuit = inspector.discover_circuit(clean=X[:32], corrupted=X[32:64], top_k_edges=4)
+print("Faithfulness:", round(circuit.metrics["sufficiency"], 3))
 ```
 
-### 2. Attribution Using Captum (Integrated Gradients)
+### 2. Attribution Using Captum (`LayerIntegratedGradients` on Continuous Embeddings)
+
+> **Why `LayerIntegratedGradients`?** Discrete token IDs (`torch.long`) are non-differentiable; path integrals must interpolate in the continuous embedding space (`model.bert.embeddings`), and `forward_func` should return full class logits when `target=1` is passed.
 
 ```python
 import torch
 from transformers import BertTokenizer, BertForSequenceClassification
-from captum.attr import IntegratedGradients
+from captum.attr import LayerIntegratedGradients
 
-model_name = 'textattack/bert-base-uncased-SST-2'
+model_name = "textattack/bert-base-uncased-SST-2"
 tokenizer = BertTokenizer.from_pretrained(model_name)
 model = BertForSequenceClassification.from_pretrained(model_name)
 model.eval()
 
 text = "The movie was absolutely wonderful!"
-inputs = tokenizer(text, return_tensors='pt')
+inputs = tokenizer(text, return_tensors="pt")
+ref_input_ids = torch.full_like(inputs["input_ids"], tokenizer.pad_token_id)
 
-def forward_func(input_ids):
-    outputs = model(input_ids)
-    return outputs.logits[:, 1]
+def forward_func(input_ids, attention_mask=None):
+    return model(input_ids=input_ids, attention_mask=attention_mask).logits
 
-ig = IntegratedGradients(forward_func)
-attributions, delta = ig.attribute(inputs['input_ids'], target=1, return_convergence_delta=True)
-
-print("Attributions:", attributions)
+lig = LayerIntegratedGradients(forward_func, model.bert.embeddings)
+attributions, delta = lig.attribute(
+    inputs=inputs["input_ids"],
+    baselines=ref_input_ids,
+    additional_forward_args=(inputs["attention_mask"],),
+    target=1,
+    return_convergence_delta=True,
+)
+token_scores = attributions.sum(dim=-1).squeeze(0)
+print("Token attribution shape:", token_scores.shape, "Convergence delta:", delta.item())
 ```
 
-### 3. Using TransformerLens for Activation Inspection and Patching
+### 3. Activation Patching in TransformerLens (Aligned Tokens & Calibrated Logit Diff)
+
+> **Note:** Either hook `blocks.0.attn.hook_z` (always enabled) or explicitly enable `model.set_use_attn_result(True)` before hooking `hook_attn_result`, and ensure clean/corrupted prompts have aligned token positions.
 
 ```python
 from transformer_lens import HookedTransformer
 
-model = HookedTransformer.from_pretrained('gpt2-small')
+model = HookedTransformer.from_pretrained("gpt2-small")
+model.set_use_attn_result(True)
 
-text_a = "The cat is happy."
-text_b = "The dog is angry."
+clean_tokens = model.to_tokens("When Mary and John went to the store, John gave a drink to")
+corrupted_tokens = model.to_tokens("When Mary and John went to the store, Mary gave a drink to")
+assert clean_tokens.shape == corrupted_tokens.shape
 
-tokens_a = model.to_tokens(text_a)
-tokens_b = model.to_tokens(text_b)
+mary_id = model.to_single_token(" Mary")
+john_id = model.to_single_token(" John")
 
-# Capture activations for tokens_a and tokens_b
-activations_a = {}
-activations_b = {}
+def logit_diff(logits):
+    return (logits[0, -1, mary_id] - logits[0, -1, john_id]).item()
 
-def save_hook(name):
-    def hook_fn(tensor, hook):
-        activations_a[name] = tensor.clone()
-    return hook_fn
+_, clean_cache = model.run_with_cache(clean_tokens)
 
-def save_hook_b(name):
-    def hook_fn(tensor, hook):
-        activations_b[name] = tensor.clone()
-    return hook_fn
+def patch_head_z(tensor, hook):
+    tensor[:, :, :] = clean_cache[hook.name]
+    return tensor
 
-model.run_with_hooks(tokens_a, fwd_hooks=[("blocks.0.attn.hook_attn_result", save_hook("attn_0"))])
-model.run_with_hooks(tokens_b, fwd_hooks=[("blocks.0.attn.hook_attn_result", save_hook_b("attn_0"))])
-
-def patch_hook(tensor, hook):
-    return activations_b["attn_0"]
-
-logits_patched = model.run_with_hooks(tokens_a, fwd_hooks=[("blocks.0.attn.hook_attn_result", patch_hook)])
+patched_logits = model.run_with_hooks(
+    corrupted_tokens,
+    fwd_hooks=[("blocks.9.attn.hook_z", patch_head_z)],
+)
+print("Patched IOI Logit Diff:", logit_diff(patched_logits))
 ```
 
-### 4. Ablation of Attention Heads in Huggingface Transformers
+### 4. Surgical Head Ablation in Hugging Face Transformers
+
+> **Note:** `GPT2Attention` returns a tuple `(attn_output, present_key_value, ...)` where `attn_output` is already projected through `c_proj`. To cleanly ablate a single attention head without `TypeError`, pass `head_mask` or hook the pre-projection input of `attn.c_proj`.
 
 ```python
+import torch
 from transformers import GPT2Model, GPT2Tokenizer
 
-model = GPT2Model.from_pretrained('gpt2')
-tokenizer = GPT2Tokenizer.from_pretrained('gpt2')
+model = GPT2Model.from_pretrained("gpt2")
+tokenizer = GPT2Tokenizer.from_pretrained("gpt2")
 model.eval()
 
-input_ids = tokenizer.encode("Hello world!", return_tensors='pt')
+input_ids = tokenizer.encode("Hello world!", return_tensors="pt")
+num_heads = model.config.n_head
+head_dim = model.config.n_embd // num_heads
 
-def zero_head_hook(module, input, output):
-    output[:, 0, :, :] = 0  # Zero out head 0 attention scores
-    return output
+def zero_head_pre_proj_hook(module, args):
+    hidden = args[0].clone()  # shape: (batch, seq_len, n_embd) before c_proj mixing
+    hidden[:, :, 0:head_dim] = 0.0  # Zero out head 0 slice cleanly
+    return (hidden,) + args[1:]
 
-hook = model.transformer.h[0].attn.register_forward_hook(zero_head_hook)
+hook = model.transformer.h[0].attn.c_proj.register_forward_pre_hook(zero_head_pre_proj_hook)
 outputs = model(input_ids)
 hook.remove()
-```
-
-### 5. Visualization Example with Plotly
-
-```python
-import plotly.express as px
-import numpy as np
-
-attention = np.random.rand(10, 10)  # Example attention matrix
-fig = px.imshow(attention, color_continuous_scale='Viridis')
-fig.update_layout(title='Attention Map')
-fig.show()
+print("Last hidden state shape:", outputs.last_hidden_state.shape)
 ```
 
 ---
 
 ## Summary Table of Tools and Techniques
 
-| Technique               | Tools / Libraries              | Purpose                                               |
-|-------------------------|-------------------------------|------------------------------------------------------|
-| Attention Visualization | BERTViz, OpenAI Microscope    | Visualize attention heads and patterns               |
-| Attribution Methods     | Captum, ELI5                  | Compute feature and neuron attributions              |
-| Activation Analysis     | TransformerLens, Lucid        | Inspect neuron activations and intervene programmatically |
-| Ablation Studies        | Huggingface Hooks             | Disable neurons or heads to test causal effects      |
-| Activation Patching     | TransformerLens               | Swap activations between inputs                       |
-| Circuit Discovery       | NetworkX, TSNE, Clustering    | Identify functional neuron groups                     |
-| Causal Mediation        | DoWhy, CausalNex              | Quantify causal effects                               |
-| Visualization           | TensorBoard, W&B, Plotly      | Interactive visualizations and dashboards             |
+| Technique | Tools / Libraries | Purpose |
+| :--- | :--- | :--- |
+| Universal Circuit Discovery | `openmech` (`EAP-IG`, Boolean DNF, RL Trajectories) | Unified causal graph discovery across ML, DL, and RL |
+| Sparse Feature Dictionaries | `openmech.features` (`TopKSAE`, `MatryoshkaSAE`, `CLT`), `SAELens` | Disentangle superposition into monosemantic features |
+| Model Diffing | `openmech.features.Crosscoder` | Isolate features added or suppressed by fine-tuning / RLHF |
+| Attribution Methods | `openmech`, `Captum` | Fast gradient-based node and edge attributions |
+| Concept Erasure & Steering | `openmech.control` (`LEACE`, `CAA`, Subspace Steering) | Provably erase linear concept leakage or steer generation |
+| Formal Verification | `openmech.formal.IntervalVerifier` | Prove worst-case output bounds under $\ell_\infty$ perturbations |
+
+---
+
+## Advanced Implementations in Mechanistic Interpretability
+
+### 1. Mechanistic LoRA Weight-Delta SVD & Crosscoder Diffing
+
+Instead of treating a fine-tuned adapter as opaque weights, decompose $\Delta W = B A$ into its singular input/output directions to inspect exactly which residual-stream subspaces an adapter reads from and writes to:
+
+```python
+import numpy as np
+
+# Suppose LoRA matrices A (r x d_in) and B (d_out x r) adapt an MLP projection
+rng = np.random.default_rng(0)
+A = rng.normal(size=(4, 64))
+B = rng.normal(size=(64, 4))
+delta_W = B @ A
+
+U, singular_values, Vt = np.linalg.svd(delta_W, full_matrices=False)
+top_read_direction = Vt[0]   # Unit vector in residual stream triggering largest update
+top_write_direction = U[:, 0]  # Unit vector written back into downstream residual stream
+print("Top LoRA singular value:", round(float(singular_values[0]), 4))
+```
+
+### 2. Fused SDPA / FlashAttention & the Observability Trade-off
+
+PyTorch's native `scaled_dot_product_attention` dispatches to FlashAttention without materializing the $O(N^2)$ attention matrix in HBM. When you need head-level causal attribution without $O(N^2)$ memory blowup, hook **per-head value-weighted outputs (`z`)** with `EAP-IG` rather than materializing full attention weight matrices:
+
+```python
+import torch
+import torch.nn.functional as F
+
+def fused_multihead_attention(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, causal: bool = True) -> torch.Tensor:
+    """
+    q, k, v: shape (batch_size, seq_len, num_heads, head_dim)
+    Returns tensor of shape (batch_size, seq_len, num_heads, head_dim) using fused SDPA / Flash kernels.
+    """
+    q_t = q.transpose(1, 2)  # (batch, heads, seq, head_dim)
+    k_t = k.transpose(1, 2)
+    v_t = v.transpose(1, 2)
+    out = F.scaled_dot_product_attention(q_t, k_t, v_t, is_causal=causal)
+    return out.transpose(1, 2).contiguous()
+
+q = torch.randn(2, 32, 4, 16)
+k = torch.randn(2, 32, 4, 16)
+v = torch.randn(2, 32, 4, 16)
+attn_out = fused_multihead_attention(q, k, v, causal=True)
+print("Fused attention output shape:", attn_out.shape)
+```
+
+### 3. Sparse Autoencoders (`MatryoshkaSAE`) with Mandatory Probe Baselines
+
+```python
+import numpy as np
+from openmech.features import MatryoshkaSAE, evaluate_feature_dictionary
+
+rng = np.random.default_rng(7)
+activations = rng.normal(size=(256, 16)).astype(np.float32)
+concept_labels = (activations[:, 0] - 0.5 * activations[:, 1] > 0).astype(int)
+
+sae = MatryoshkaSAE(input_dim=16, dict_size=64, k=6, nested_prefixes=[16, 32, 64])
+sae.fit(activations, epochs=30, lr=3e-2)
+report = evaluate_feature_dictionary(sae, activations, concept_labels)
+print("SAE R2:", round(report["r2_reconstruction"], 3), "Dense Probe Baseline Acc:", round(report["baselines"]["dense_linear_probe_acc"], 3))
+```
+
+### 4. Formal Verification of Piecewise-Linear Neural Layers (`IntervalVerifier`)
+
+Rather than checking disconnected Boolean variables, propagate $\ell_\infty$ input perturbation intervals $[x - \epsilon, x + \epsilon]$ directly through weight matrices and ReLU activations to formally certify decision invariance:
+
+```python
+import numpy as np
+from openmech.formal import IntervalVerifier, LinearReLUNetwork
+
+W1 = np.array([[1.2, -0.4], [0.5, 0.9]], dtype=np.float32)
+b1 = np.array([0.1, -0.1], dtype=np.float32)
+W2 = np.array([[1.5, -0.8], [-1.0, 1.1]], dtype=np.float32)
+b2 = np.array([0.2, -0.2], dtype=np.float32)
+
+net = LinearReLUNetwork(weights=[W1, W2], biases=[b1, b2])
+verifier = IntervalVerifier(net)
+cert = verifier.verify_robustness(x=np.array([1.0, 0.0], dtype=np.float32), epsilon=0.15, expected_class=0)
+print("Certified robust at eps=0.15:", cert.certified, "Worst-case margin:", round(cert.margin, 4))
+```
 
 ---
 
 ## Recommendations
 
-- Start with **attention visualization** tools like BERTViz or OpenAI Microscope to gain intuition.  
-- Use **TransformerLens** for in-depth neuron-level analysis and causal interventions.  
-- Leverage **Captum** for attribution methods on PyTorch models.  
-- Employ ablation hooks in Huggingface Transformers to test causal impact of components.  
-- Combine multiple techniques to validate mechanistic hypotheses.  
-- Track experiments and visualizations with **Weights & Biases** for reproducibility and collaboration.
-
----
-
-## Advanced Implementations in Mechanistic Interpretability
-This section presents advanced code examples and practical implementations relevant to mechanistic interpretability and model optimization.
-
-### 1. Efficient Fine-Tuning Techniques
-
-#### LoRA (Low-Rank Adaptation) Example Using PEFT Library
-
-```python
-from transformers import AutoModelForCausalLM, AutoTokenizer
-from peft import get_peft_model, LoraConfig, TaskType
-
-model_name = "gpt2"
-model = AutoModelForCausalLM.from_pretrained(model_name)
-tokenizer = AutoTokenizer.from_pretrained(model_name)
-
-lora_config = LoraConfig(
-    task_type=TaskType.CAUSAL_LM,
-    inference_mode=False,
-    r=8,              # Low-rank dimension
-    lora_alpha=32,
-    lora_dropout=0.1,
-)
-
-model = get_peft_model(model, lora_config)
-
-inputs = tokenizer("Hello, how are you?", return_tensors="pt")
-outputs = model(**inputs)
-print(outputs.logits.shape)
-```
-
----
-
-### 2. Performance and Scalability
-
-#### Using FlashAttention (PyTorch Integration Snippet)
-
-```python
-# FlashAttention is often integrated at a lower level, but PyTorch users can enable it via:
-import torch
-from flash_attn.flash_attn_interface import flash_attn_unpadded_qkvpacked_func
-
-# Example: Using flash attention within custom attention function for speed
-# (Requires flash_attn installed and CUDA environment)
-# Note: Full FlashAttention integration requires specific setup and is often embedded in custom libraries or frameworks.
-
-### Using FlashAttention (PyTorch Integration Example)
-    
-def flash_attention(q, k, v, causal=False):
-    """
-    q, k, v: Query, Key, Value tensors with shape (batch_size, seq_len, num_heads, head_dim)
-    Assumes q, k, v are unpadded and packed as required by flash_attn_unpadded_qkvpacked_func.
-
-    Returns attention output tensor with shape (batch_size, seq_len, num_heads, head_dim)
-    """
-
-    batch_size, seqlen, num_heads, head_dim = q.shape
-
-    # Pack Q, K, V into one tensor as expected by flash_attn
-    # The expected shape is (batch_size * num_heads, seq_len, 3 * head_dim)
-    qkv = torch.stack([q, k, v], dim=-1)  # shape: (batch_size, seq_len, num_heads, head_dim, 3)
-    qkv = qkv.permute(0, 2, 1, 4, 3)      # (batch_size, num_heads, seq_len, 3, head_dim)
-    qkv = qkv.reshape(batch_size * num_heads, seqlen, 3 * head_dim)  # packed
-
-    # Lengths for each sequence (assuming all equal length here)
-    cu_seqlens = torch.arange(0, (batch_size * num_heads + 1) * seqlen, step=seqlen, device=q.device, dtype=torch.int32)
-
-    max_seqlen = seqlen
-
-    # Call flash attention
-    out = flash_attn_unpadded_qkvpacked_func(qkv, cu_seqlens, max_seqlen, dropout_p=0.0, causal=causal)
-
-    # Reshape output to (batch_size, seq_len, num_heads, head_dim)
-    out = out.view(batch_size, num_heads, seqlen, head_dim).permute(0, 2, 1, 3)
-
-    return out
-
-    # Example usage:
-    batch_size = 2
-    seq_len = 128
-    num_heads = 8
-    head_dim = 64
-    
-    # Random query, key, value tensors
-    q = torch.randn(batch_size, seq_len, num_heads, head_dim, device='cuda')
-    k = torch.randn(batch_size, seq_len, num_heads, head_dim, device='cuda')
-    v = torch.randn(batch_size, seq_len, num_heads, head_dim, device='cuda')
-
-    output = flash_attention(q, k, v, causal=True)
-    print(output.shape)  # Expected: (batch_size, seq_len, num_heads, head_dim)
-
-```
-
----
-
-### 3. Automated Circuit Discovery
-
-#### Simple Neuron Clustering Using UMAP and HDBSCAN
-
-```python
-import torch
-import umap
-import hdbscan
-import matplotlib.pyplot as plt
-
-# Assume neuron_activations: Tensor of shape (num_samples, num_neurons)
-neuron_activations = torch.randn(1000, 768).numpy()
-
-# Dimensionality reduction with UMAP
-embedding = umap.UMAP(n_neighbors=15, min_dist=0.1).fit_transform(neuron_activations.T)
-
-# Clustering with HDBSCAN
-clusterer = hdbscan.HDBSCAN(min_cluster_size=10)
-labels = clusterer.fit_predict(embedding)
-
-plt.scatter(embedding[:, 0], embedding[:, 1], c=labels, cmap='Spectral', s=5)
-plt.title("Neuron Clusters")
-plt.show()
-```
-
----
-
-### 4. Formal Verification and Hybrid Approaches
-
-#### Using Z3 SMT Solver for Simple Logic Verification
-
-```python
-from z3 import *
-
-# Example: Verify a simple logical property of neuron outputs
-x = Bool('x')
-y = Bool('y')
-
-solver = Solver()
-solver.add(Implies(x, y))
-solver.add(x == True)
-
-if solver.check() == sat:
-    print("Property holds:", solver.model())
-else:
-    print("Property violated")
-```
-
----
-
-### 5. Expanded Practical Examples
-
-#### Bias Detection via Activation Patching (Simplified Example)
-
-```python
-from transformer_lens import HookedTransformer
-
-model = HookedTransformer.from_pretrained('gpt2-small')
-
-# Define two inputs
-input_biased = model.to_tokens("The doctor said he was tired.")
-input_neutral = model.to_tokens("The person said they were tired.")
-
-# Store activations from biased input
-activations_biased = {}
-
-def save_hook(name):
-    def hook_fn(tensor, hook):
-        activations_biased[name] = tensor.clone()
-    return hook_fn
-
-model.run_with_hooks(input_biased, fwd_hooks=[("blocks.0.attn.hook_attn_result", save_hook("attn_0"))])
-
-# Patch activations in neutral input with biased activations
-def patch_hook(tensor, hook):
-    return activations_biased["attn_0"]
-
-logits_patched = model.run_with_hooks(input_neutral, fwd_hooks=[("blocks.0.attn.hook_attn_result", patch_hook)])
-```
+- **Always run simple baselines alongside complex decompositions:** Compare every SAE or circuit claim against a Dense Linear Probe, PCA, and Random Subspace control (`auto_baselines=True` in `openmech`).
+- **Pair representational probes with causal interventions:** Linear decodability proves information is *present*, not that the model *uses* it; confirm causal usage via activation patching, `EAP-IG`, or LEACE erasure.
+- **Scale across paradigms:** Apply mechanistic analysis not only to LLMs, but also to production GBDTs, State-Space Models, Diffusion models, and RL agents.
 
 ---
 
 ## Further Resources
 
-- [OpenAI Microscope](https://microscope.openai.com/) — Interactive visualization of GPT-2 neurons  
-- [BERTViz GitHub](https://github.com/jessevig/bertviz) — Attention visualization library  
-- [Captum Documentation](https://captum.ai/) — PyTorch interpretability toolkit  
-- [TransformerLens GitHub](https://github.com/neelnanda-io/TransformerLens) — Programmatic transformer introspection  
-- [Lucid GitHub](https://github.com/tensorflow/lucid) — Feature visualization for TensorFlow  
-- [DoWhy Documentation](https://microsoft.github.io/dowhy/) — Causal inference library  
-
----
-
-> *“Mechanistic interpretability is the forensic analysis of neural networks — dissecting their inner workings to understand, explain, and control.”*
+- [OpenMech Root Documentation](README.md)
+- [Transformer Circuits Thread](https://transformer-circuits.pub/) — Foundational papers on circuits, superposition, SAEs, and attribution graphs
+- [TransformerLens GitHub](https://github.com/TransformerLensOrg/TransformerLens) — Programmatic transformer introspection
+- [NNsight / NDIF](https://nnsight.net/) — Deferred execution graph intervention at scale
+- [SAELens GitHub](https://github.com/jbloomAus/SAELens) — Sparse Autoencoder training & analysis
+- [Captum Documentation](https://captum.ai/) — PyTorch attribution toolkit
 
 ---
 
 ## License
 
-This work is provided under the MIT License.
-
----
-
-## Acknowledgments
-
-Thanks to the open-source community and researchers advancing the field of mechanistic interpretability and AI transparency.
-
----
-
-# Happy dissecting and exploring the neural black box! 🚀
+This work is provided under the [MIT License](LICENSE).

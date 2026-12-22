@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "OpenMech: Universal Mechanistic Interpretability for ML, DL, and RL Models"
+message: "If you use OpenMech in your research or engineering audits, please cite it using this metadata."
+type: software
+authors:
+  - family-names: Naarla
+    given-names: Ravi
+repository-code: "https://github.com/rnaarla/mechanistic_interpretability"
+license: MIT
+version: 0.1.0
+date-released: "2026-12-22"
+keywords:
+  - mechanistic-interpretability
+  - sparse-autoencoders
+  - transcoders
+  - circuit-discovery
+  - attribution-patching
+  - reinforcement-learning
+  - gradient-boosted-trees
+  - ai-safety

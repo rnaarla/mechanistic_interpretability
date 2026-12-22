@@ -1,0 +1,42 @@
+name: OpenMech CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies (CPU PyTorch + Scikit-Learn + Dev)
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[ml,dev]"
+
+      - name: Run Ruff Linter
+        run: ruff check src tests examples
+
+      - name: Run Multi-Paradigm Test Suite (ML + DL + RL + MCP)
+        run: pytest -v
+
+      - name: Run End-to-End Examples Smoke Check
+        run: |
+          python examples/01_tabular_gbdt_boolean_circuits.py
+          python examples/02_pytorch_transformer_eap_sae_clt.py
+          python examples/03_rl_world_model_and_goal_misgeneralization.py
+          python examples/04_model_diffing_and_leace_erasure.py
